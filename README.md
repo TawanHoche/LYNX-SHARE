@@ -357,6 +357,8 @@ compensation.
   templates.
 - **Find anything:** *Search actions...* (`?` or Ctrl+Shift+Y) finds any command, menu item, LYNX extra or Settings
   page by name; the Settings window has its own search (Ctrl+F).
+- **Learn LYNX by making music:** *Help › LYNX course...* is a course inside the app, in English and French: a first song
+  from setup to export, every view and the advanced tools, and a way to organize your music (26 chapters, about 8 hours).
 - **Learn the tools:** *Help › Tools guide...* lists every window, toolbar button, editing tool, instrument and effect
   of your layout with what it is and when to use it, and *Show me* rings it on screen; *Help › Tour of the main windows*
   walks through the main windows in six stops.
@@ -839,6 +841,12 @@ newer and Git.
 ```
 cmake -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
+```
+
+With clang++ and Visual Studio's headers and libraries (LLVM or AMD's ROCm clang; no Linux or WSL):
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\build-windows-clang.ps1
 ```
 
 **Linux** (Ubuntu 24.04 packages):

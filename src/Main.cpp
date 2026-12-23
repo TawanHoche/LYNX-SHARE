@@ -553,6 +553,7 @@ inline float noiseSign (std::int64_t n) noexcept
 #include "ui/ProjectViewState.h" // round 190zp-c (the check reads project-views.json)
 #include "core/TouchPads.h"
 #include "core/CustomActions.h"
+#include "ui/Course.h" // --courseshot
 #include "ui/ToolsGuide.h" // round 190vg: --round190vgtest
 #include "core/Diptych.h" // round 190vk: --round190vktest
 #include "core/ClipLauncher.h" // round 190vo: src/Round190voCheck.inc
@@ -7019,6 +7020,18 @@ public:
             setApplicationReturnValue (runDemoCheck190pg (args[i + 1].unquoted(), juce::File (i + 2 < args.size() ? args[i + 2].unquoted() : juce::String())) ? 0 : 1);
             quit();
             return;
+        }
+        if (args.contains ("--courseshot"))
+        {
+            if (! startupBlock ([&] (bool& wentOn) {
+            // LYNX --courseshot prefix: the LYNX course off screen (src/ui/CourseShot.cpp), with <prefix>-checks.txt
+            const auto i = args.indexOf ("--courseshot");
+            juce::LookAndFeel::setDefaultLookAndFeel (&lookAndFeel);
+            setApplicationReturnValue (lynx::course::runCourseShot (args[i + 1].unquoted()) ? 0 : 1);
+            quit();
+            return;
+            wentOn = true; }))
+                return;
         }
         if (args.contains ("--onboard190npshot"))
         {

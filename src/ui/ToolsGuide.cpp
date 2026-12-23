@@ -14,6 +14,7 @@
 #include "ui/RowHover.h"
 #include "ui/NativeChild.h"
 #include "ui/Theme.h"
+#include "ui/ShotShowing.h"
 #include "ui/ToolWindow.h"
 
 #include "core/FeatureMap.h" // round 191u: the "LYNX's own" group
@@ -56,7 +57,16 @@ int textHeight (const juce::String& text, const juce::Font& font, float width)
 juce::Component* find (juce::Component& window, const Locator& l, const Host& host)
 {
     const juce::StringArray skip { layerId, cardId };
-    const auto shown = [] (juce::Component* c) { return c != nullptr && c->isShowing() && ! c->getLocalBounds().isEmpty() ? c : nullptr; };
+    const auto shown = [] (juce::Component* c) {
+        auto showing = c != nullptr && c->isShowing();
+        if (c != nullptr && ! showing && ui::showingForShots()) // (a check without a window on screen: visible up to its top)
+        {
+            showing = true;
+            for (auto* p = c; p != nullptr; p = p->getParentComponent())
+                showing = showing && p->isVisible();
+        }
+        return showing && ! c->getLocalBounds().isEmpty() ? c : nullptr;
+    };
     if (l.kind == "panel")
         return shown (host.panel ? host.panel (l.value) : nullptr);
     if (l.kind == "window")

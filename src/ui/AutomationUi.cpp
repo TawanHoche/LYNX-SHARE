@@ -2678,6 +2678,7 @@ public:
         setUsingNativeTitleBar (true);
         setComponentID ("modulators"); // (round 190pg: --demo)
         setContentOwned (new ModulatorsPanel (engine), true);
+        getContentComponent()->setComponentID ("modulators.list"); // (the LYNX course looks for it)
         setResizable (true, false);
         setResizeLimits (640, 200, 4000, 2000);
         centreWithSize (getWidth(), getHeight());

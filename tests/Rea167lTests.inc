@@ -345,6 +345,7 @@ TEST (rea167l_export_wav_extras_song_markers)
     CHECK (riff == back.size() - 8);
     CHECK (std::string (back.begin() + 54, back.begin() + 58) == "cue ");
     CHECK (lynx::exportopts::wavDataFrames (path) == 2);
+    in.close(); // (Windows does not delete an open file)
     std::filesystem::remove (path);
 }
 

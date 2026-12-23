@@ -61,9 +61,13 @@
 #include "engine/ProjectFile.h"
 #include "engine/SessionPack.h"
 
+#if defined(_MSC_VER) && defined(__clang__) // (Microsoft's symbol names carry the access; CMakeLists.txt turns the check off for this file)
+#include "engine/LiveSessions.h"
+#else
 #define private public
 #include "engine/LiveSessions.h"
 #undef private
+#endif
 
 #if JUCE_LINUX || JUCE_MAC
  #include <sys/resource.h>

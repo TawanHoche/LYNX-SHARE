@@ -331,7 +331,8 @@ TEST (noflnatives190rh_fl_folder)
     }
     mode (fl25 / "data", 0755), mode (fl25, 0755), mode (maker, 0755);
    #endif
-    fs::remove_all (root, ec);
+    std::error_code removed; // (its own: `ec` above is not there on Windows)
+    fs::remove_all (root, removed);
 }
 
 // the FL effects whose settings live in their state: made without FL, they change or pass a signal, never silence or garbage

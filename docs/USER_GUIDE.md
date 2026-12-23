@@ -42,6 +42,19 @@ tour** ends it, and closing the card pauses it: Help › First-song tour continu
 Help › Welcome screen... shows the Welcome screen again. Three short demo songs made with LYNX's own instruments
 (electronic, hip hop and pop) are in the Start from list; the two newer ones are also in `resources/demos/`.
 
+### The LYNX course
+
+*Help › LYNX course...* is a course of 26 chapters in three parts, about eight hours at your own pace. In **part 1** you set
+LYNX up and make a whole first song, *First Light*, with LYNX's own instruments and effects. **Part 2** goes through every
+view and the advanced tools (the Piano roll's tools, automation, recording and comping, the Audio editor, clip launch, the
+Mixer's routing, the tool windows). **Part 3** is a way to organize your music, from the first idea to the archive, and ends
+with a final test: a song of your own, without help.
+
+A card floats over the window you work in and a ring marks the control it talks about. A step checks itself off when your
+song or the window shows it. **Show me** opens the place and **Do it for me** does the step (one undo step). Close the card
+at any time: the course goes on where you left it, also after a restart. At the end of a chapter, the **shortcut drill**
+asks the keys it taught. The course is in English and in French (the other interface languages show the English one).
+
 In the clip grid (Clip-launch layout):
 
 - **Record into a slot**: arm a track with its Arm button (in the mixer under the slots, or under its slots while the

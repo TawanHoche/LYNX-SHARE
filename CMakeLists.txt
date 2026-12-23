@@ -127,6 +127,10 @@ add_library(lynx_core STATIC
     src/core/TakeRecording.cpp
     src/core/WriteBlock.cpp
     src/core/Comping.cpp
+    src/core/Course.cpp # the LYNX course (Help menu)
+    src/core/CourseContent1.cpp
+    src/core/CourseContent2.cpp
+    src/core/CourseContent3.cpp
     src/core/Pdc.cpp
     src/core/WorkerPool.cpp
     src/core/OverloadGuard.cpp
@@ -380,6 +384,18 @@ add_library(lynx_core STATIC
     src/core/SoundFontProgram.cpp
     src/core/WavPack.cpp)
 target_include_directories(lynx_core PUBLIC src third_party/sse2neon)
+if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    # Visual Studio's full windows.h defines a macro named `small`, a font size here (scripts/build-windows-clang.ps1)
+    set_source_files_properties(src/ui/PluginWindow.cpp src/ui/Toolbar.cpp src/ui/Updater.cpp src/ui/VisualEditors.cpp
+                                PROPERTIES COMPILE_DEFINITIONS WIN32_LEAN_AND_MEAN)
+    set_source_files_properties(src/engine/AuditW6I.cpp PROPERTIES COMPILE_OPTIONS "-fno-access-control") # (its fuzz calls private functions)
+    set_source_files_properties(tests/tests.cpp PROPERTIES COMPILE_OPTIONS "-O0") # (clang 17 needs far over 15 minutes for it at -O2)
+endif()
+if(MSVC)
+    # the course's French texts are plain UTF-8
+    set_source_files_properties(src/core/Course.cpp src/core/CourseContent1.cpp src/core/CourseContent2.cpp src/core/CourseContent3.cpp
+                                src/ui/Course.cpp PROPERTIES COMPILE_OPTIONS "/utf-8")
+endif()
 
 # workflow shell (key map, workspace layout, rack operations)
 target_sources(lynx_core PRIVATE
@@ -579,6 +595,9 @@ option(LYNX_BUILD_TOOLS "Build the developer tools (flpdump, renderwav, modrende
 if(LYNX_BUILD_TESTS)
 add_executable(lynx_tests tests/tests.cpp)
 target_link_libraries(lynx_tests PRIVATE lynx_core)
+if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    target_link_options(lynx_tests PRIVATE "LINKER:/STACK:16777216") # (16 MB, as Zig links the official build; the default is 1 MB)
+endif()
 add_executable(lynx_remote_playlist_tests tests/RemotePlaylistEditsTests.cpp)
 target_link_libraries(lynx_remote_playlist_tests PRIVATE lynx_core)
 add_executable(lynx_remote_instrument_tests tests/RemoteInstrumentEditsTests.cpp)
@@ -960,6 +979,9 @@ if(LYNX_BUILD_APP)
         src/ui/CoachFind.cpp
         src/ui/ToolsGuide.cpp
         src/ui/MainToolsGuide.cpp
+        src/ui/Course.cpp
+        src/ui/CourseShot.cpp
+        src/ui/MainCourse.cpp
         src/ui/WriteBlockedDialog.cpp
         src/ui/MainDiscover.cpp
         src/ui/WorkflowExtras.cpp
@@ -1004,6 +1026,11 @@ if(LYNX_BUILD_APP)
         list(APPEND LYNX_APP_SOURCES src/ui/Downloader.cpp)
         set_property(SOURCE src/Main.cpp src/ui/AnalyseSample.cpp src/ui/SettingsDialog.cpp src/ui/MainComponent.cpp src/ui/I18n.cpp src/ui/Downloader.cpp
                      APPEND PROPERTY COMPILE_DEFINITIONS LYNX_DOWNLOADER=1)
+    endif()
+    if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        # transparent child windows need its supportedOS, sharp text its DPI awareness (the official build: LYNX.rc)
+        target_sources(LYNX PRIVATE resources/LYNX.manifest)
+        target_link_options(LYNX PRIVATE "LINKER:/STACK:16777216") # (as Zig links the official build; the default is 1 MB)
     endif()
     target_sources(LYNX PRIVATE src/Main.cpp ${LYNX_APP_SOURCES})
     # issue #359 (round 190th): LYNX's own waitpid, exported for the plugins it hosts (src/platform/ChildHygiene.h). In the

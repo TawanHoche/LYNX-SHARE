@@ -200,6 +200,7 @@ extern bool (*lynxMenuShortcutHook) (const KeyPress& key); // (issue #533: cmake
 #include "ui/AlsExportDialog.h"
 #include "ui/ActionSearch.h" // round 190nq (#228)
 #include "ui/HowTo.h" // round 190qx
+#include "ui/Course.h"
 #include "ui/ToolsGuide.h" // round 190vg
 #include "ui/AnalyseSample.h" // round 190vj
 #if LYNX_DOWNLOADER
@@ -4198,6 +4199,8 @@ bool MainComponent::runAction (const std::string& id)
     // (round 190sj, --selftest "keysheet190sj": every key of the F1 sheet pressed; false = recorded, not run)
     if (actionFilterForCheck != nullptr && ! actionFilterForCheck (id))
         return true;
+    if (courseGuide != nullptr)
+        courseGuide->actionRan (id); // (the course's step may wait for it)
     auto is = [&id] (const char* name) { return id == name; };
 
     // round 190zg-b: the Audio editor's and the Tracker's own actions (their windows run them on their keys; the command
@@ -10071,6 +10074,8 @@ void MainComponent::changeListenerCallback (juce::ChangeBroadcaster*)
     }
     if (layoutStyle == layoutstyle::Style::simple && simpleWorkflow != nullptr)
         simpleWorkflow->songChanged(); // (an empty project opens on the New track chooser)
+    if (courseGuide != nullptr)
+        courseGuide->songChanged(); // (the course checks its step)
     refreshSongNotes(); // (round 190ch: the Lyrics / Notes panel and Reference match show the project's own state)
     // FL's "Select first channel with notes when the pattern changes" (Settings › General, REA round 167j §5)
     if (song.currentPattern != lastCurrentPattern)
@@ -16055,6 +16060,7 @@ juce::PopupMenu MainComponent::buildBarMenu (int barIndex, const juce::String&)
                           : layoutStyle == layoutstyle::Style::simple ? tr ("First-song tour")
                                                                       : tr ("First-song tour (Simple layout)"), // (round 190rs G-11: it switches)
                       [this] { startFirstSongTourAnywhere(); });
+        menu.addItem (course::Guide::menuText(), [this] { showCourse(); });
         menu.addItem (tr ("Getting started"), [this] { showGettingStarted(); });
         // round 190vg (0.1.34 block D, the owner's 12-02 ask): every window and tool, what it is, with Show me; and the short tour
         menu.addItem (tr ("Tools guide...") + shortcutText ("help.toolsGuide"), [this] { showToolsGuide(); });

@@ -7673,9 +7673,19 @@ std::vector<std::size_t> shardOf (const std::vector<const char*>& names, const R
 }
 } // namespace
 
+#ifdef _MSC_VER
+#pragma comment(lib, "winmm.lib")
+extern "C" __declspec (dllimport) unsigned int __stdcall timeBeginPeriod (unsigned int);
+#endif
+
 int main (int argc, char** argv)
 {
+#ifdef _MSC_VER
+    timeBeginPeriod (1); // (else each short sleep of the render-ahead tests lasts up to 15.6 ms: over an hour for one test)
+    std::setvbuf (stdout, nullptr, _IONBF, 0); // (Microsoft's runtime stops the program on a line buffer of size 0)
+#else
     std::setvbuf (stdout, nullptr, _IOLBF, 0);
+#endif
     RunnerOptions opt;
     if (! parseRunnerOptions (argc, argv, opt))
         return 2;
@@ -18182,6 +18192,7 @@ TEST (fl_low_lifter_matches_fl_engine)
 #include "SimpleGate190dgTests.inc"
 #include "SimpleNext190dsTests.inc"
 #include "FirstSongTour190dvTests.inc"
+#include "CourseTests.inc" // the LYNX course (core/Course.h)
 #include "Onboarding190npTests.inc" // round 190np: first-run onboarding (core/Onboarding.h)
 #include "Offline190nxTests.inc" // round 190nx: offline mode (core/Offline.h)
 #include "SimplePads190foTests.inc"

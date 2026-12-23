@@ -149,6 +149,10 @@ namespace toolsguide
 {
 class Guide; // ui/ToolsGuide.h (round 190vg)
 }
+namespace course
+{
+class Guide; // ui/Course.h
+}
 
 class MainComponent final : public juce::Component,
                             public juce::DragAndDropContainer,
@@ -405,6 +409,9 @@ public:
     void startToolsTour();
     void offerToolsTour(); // once, after the first-run welcome card was answered (not with Skip or the first-song tour)
     toolsguide::Guide& getToolsGuide(); // (made on first use)
+    // --- the LYNX course (core/Course.h, ui/Course.h, ui/MainCourse.cpp): Help › LYNX course...
+    void showCourse();
+    course::Guide& getCourse(); // (made on first use)
     // A confusion signal: shows its tip beside `anchor` unless a tip was shown this session or tips are off
     bool maybeShowTip (onboarding::Tip tip, juce::Component* anchor);
     void closeTip();
@@ -1874,6 +1881,7 @@ private:
 
     // round 190vg: the Tools guide (declared last: it goes first, while the panels it points at still exist)
     std::unique_ptr<toolsguide::Guide> toolsGuide;
+    std::unique_ptr<course::Guide> courseGuide; // (after it: the course finds its controls through the Tools guide)
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };
