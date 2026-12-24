@@ -4230,7 +4230,9 @@ void PlaylistComponent::paintBody (juce::Graphics& g)
                     // round 190xt (audit UX-playlist-A01 / B01 / C01, FL-exact): FL's header names are condensed at the
                     // body size (design190ia/shots/ref/fl-playlist.png: "BASSES", "MAIN VOX", "MELODICS #2" whole), not the
                     // wide bold face ("BA..ES", "M..ICS") nor the option's 1.15x step; still FL's middle ellipsis after it
-                    const auto nameFont = condensedFont (type::body, false);
+                    // On a screen at 100 % the condensed face has too few pixels per letter and reads blurred: the bold
+                    // interface font there, as 0.1.34 drew these names; the condensed face from 125 % up.
+                    const auto nameFont = g.getInternalContext().getPhysicalPixelScaleFactor() < 1.25f ? font (type::body, true) : condensedFont (type::body, false);
                     g.setFont (nameFont);
                     const auto name = custom ? lynx::utf8text::toJuce (song.playlistTracks[(std::size_t) t].name) : tr ("Track {0}", { juce::String (t + 1) });
                     auto nameLeft = (int) left + 6;
